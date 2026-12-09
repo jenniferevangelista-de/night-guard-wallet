@@ -1,6 +1,6 @@
 // Client for the on-chain vault (Anchor program guardian_vault).
 
-import { AnchorProvider, BN, BorshCoder, Idl, Program, Wallet } from "@coral-xyz/anchor";
+import { AnchorProvider, BN, BorshCoder, Idl, Program } from "@coral-xyz/anchor";
 import {
   Connection, Keypair, PublicKey, SystemProgram, TransactionInstruction, TransactionMessage, VersionedTransaction,
 } from "@solana/web3.js";
@@ -35,7 +35,9 @@ export async function fetchReports(conn: Connection, addresses: string[]): Promi
 }
 
 export function programFor(conn: Connection) {
-  const provider = new AnchorProvider(conn, new Wallet(Keypair.generate()), { commitment: "confirmed" });
+  // Only used to build instructions, never to sign: a read-only wallet works in Node and in the browser.
+  const wallet = { publicKey: Keypair.generate().publicKey, signTransaction: async <T>(t: T) => t, signAllTransactions: async <T>(t: T[]) => t };
+  const provider = new AnchorProvider(conn, wallet as any, { commitment: "confirmed" });
   return new Program(IDL as Idl, provider);
 }
 

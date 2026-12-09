@@ -4,7 +4,9 @@ import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } 
 import { ComputeBudgetProgram, SystemProgram } from "@solana/web3.js";
 import { PROGRAM_ID } from "./config.js";
 
-export const MEMO_PROGRAM = "MemoSq4gqABAXKb8kXZiZvXX9hNhWyCiTUDJCZKUHkb";
+// Memo v1: deployed on devnet (the v2 address, MemoSq4g…, is not, so transactions using it fail to simulate there).
+export const MEMO_PROGRAM = "Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo";
+export const MEMO_V2 = "MemoSq4gqABAXKb8kXZiZvXX9hNhWyCiTUDJCZKUHkb";
 
 /** Verified token mints (devnet). A token that calls itself one of these symbols with another mint is fake. */
 export const VERIFIED_TOKENS: Record<string, { symbol: string; name: string }> = {
@@ -25,6 +27,7 @@ export const KNOWN_PROGRAMS: Record<string, string> = {
   [ASSOCIATED_TOKEN_PROGRAM_ID.toBase58()]: "Associated Token Account",
   [ComputeBudgetProgram.programId.toBase58()]: "Compute Budget",
   [MEMO_PROGRAM]: "Memo",
+  [MEMO_V2]: "Memo",
   [PROGRAM_ID.toBase58()]: "Night Guard vault",
 };
 

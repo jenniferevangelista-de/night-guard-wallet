@@ -7,7 +7,7 @@ import {
   TransactionMessage, VersionedTransaction,
 } from "@solana/web3.js";
 import { IDL, PROGRAM_ID } from "./config.js";
-import { KNOWN_PROGRAMS, MEMO_PROGRAM } from "./known.js";
+import { KNOWN_PROGRAMS, MEMO_PROGRAM, MEMO_V2 } from "./known.js";
 
 export type Action =
   | { kind: "sol_transfer"; from: string; to: string; lamports: number }
@@ -51,7 +51,7 @@ function decodeOne(ix: TransactionInstruction): Action | null {
   }
   if (ix.programId.equals(TOKEN_PROGRAM_ID) || ix.programId.equals(TOKEN_2022_PROGRAM_ID)) return decodeToken(ix);
   if (ix.programId.equals(PROGRAM_ID)) return decodeVault(ix);
-  if (pid === MEMO_PROGRAM) return { kind: "memo", text: ix.data.toString("utf8") };
+  if (pid === MEMO_PROGRAM || pid === MEMO_V2) return { kind: "memo", text: ix.data.toString("utf8") };
   if (KNOWN_PROGRAMS[pid]) return null;
   return { kind: "unknown_program", programId: pid };
 }
@@ -102,9 +102,20 @@ function decodeVault(ix: TransactionInstruction): Action | null {
 }
 
 /** The vault's own error messages, from its IDL (codes 6000+). */
+/** Anchor's own account checks, the ones a forged transaction runs into (code: name, message). */
+export const FRAMEWORK_ERRORS: Record<number, [string, string]> = {
+  2001: ["ConstraintHasOne", "this signer is not the guardian named in the vault"],
+  2006: ["ConstraintSeeds", "this vault does not belong to the wallet that signed"],
+  2003: ["ConstraintRaw", "a vault rule was not met"],
+  3010: ["AccountNotSigner", "the family guardian did not sign"],
+  3012: ["AccountNotInitialized", "this account does not exist on Solana"],
+};
+
 export function vaultErrorOf(err: unknown): { code: number; name: string; msg: string } | null {
   const custom = (err as any)?.InstructionError?.[1]?.Custom;
   if (typeof custom !== "number") return null;
   const e = (IDL as any).errors.find((x: any) => x.code === custom);
-  return e ? { code: e.code, name: e.name, msg: e.msg } : null;
+  if (e) return { code: e.code, name: e.name, msg: e.msg };
+  const f = FRAMEWORK_ERRORS[custom];
+  return f ? { code: custom, name: f[0], msg: f[1] } : null;
 }

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Guard Wallet · live on Solana devnet</title>
+<meta name="description" content="Scammers can fool Lucy. They can't move her savings. 58 real situations, each one a real transaction simulated live on Solana devnet in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+<style>
+:root { --ink:#14213d; --muted:#4a5568; --bg:#f6f3ee; --card:#fff; --line:#e2ddd3; --red:#b42318; --red-bg:#fde8e7; --amber:#9a5b00; --amber-bg:#fff3d6;
+  --green:#1d7a46; --green-bg:#e3f6ea; --navy:#0f1b3d; --gold:#f4c95d; --sol:#14F195; }
+* { box-sizing: border-box; }
+body { margin:0; font:18px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--bg); }
+a { color:#2747a8; }
+header { background:var(--navy); color:#fff; padding:28px 20px 22px; }
+.wrap { max-width:1180px; margin:0 auto; }
+header h1 { margin:0; font-size:2em; line-height:1.15; }
+header h1 small { display:block; font-size:.45em; color:#c9d3ee; font-weight:400; margin-top:4px; letter-spacing:.02em; }
+header p { color:#dfe6fa; max-width:840px; margin:12px 0 0; }
+.top { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:16px; }
+.pill { background:#24345f; color:#fff; border:2px solid #3b4f86; border-radius:999px; padding:7px 15px; font-size:.85em; cursor:pointer; text-decoration:none; }
+.pill.on { background:var(--gold); color:var(--navy); border-color:var(--gold); font-weight:700; }
+.live-dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--sol); margin-right:6px; box-shadow:0 0 0 4px #14f19533; }
+main { padding:18px 20px 40px; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:18px; }
+.vault { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+@media (max-width:900px) { .vault { grid-template-columns:1fr 1fr; } header h1 { font-size:1.5em; } }
+.vault div b { display:block; font-size:1.25em; }
+.vault div span { color:var(--muted); font-size:.8em; }
+.score { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; align-items:stretch; }
+@media (max-width:900px) { .score { grid-template-columns:1fr 1fr; } }
+.score .n { border-radius:14px; padding:12px 14px; background:#eef1f7; }
+.score .n b { font-size:1.9em; display:block; line-height:1.1; }
+.score .n span { font-size:.8em; color:var(--muted); }
+.score .n.stop { background:var(--red-bg); } .score .n.ok { background:var(--green-bg); } .score .n.chain { background:#e7fbf2; border:2px solid var(--sol); }
+.bar { height:8px; background:#e8e4dc; border-radius:9px; overflow:hidden; margin-top:12px; } .bar i { display:block; height:100%; width:0; background:var(--navy); transition:width .3s; }
+button.big { font-size:1em; padding:12px 20px; border-radius:14px; border:0; cursor:pointer; font-weight:700; background:var(--navy); color:#fff; }
+button.big:disabled { opacity:.5; cursor:wait; }
+.filters { display:flex; gap:8px; flex-wrap:wrap; margin:14px 0; }
+.filters button { background:#fff; color:var(--ink); border:2px solid var(--line); border-radius:999px; padding:6px 14px; cursor:pointer; font-size:.85em; }
+.filters button.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:14px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:8px; }
+.card.done-STOP { border:3px solid var(--red); } .card.done-CAUTION { border:3px solid var(--amber); } .card.done-OK { border:3px solid var(--green); }
+.chips { display:flex; gap:6px; flex-wrap:wrap; font-size:.72em; }
+.chip { border-radius:8px; padding:2px 8px; background:#eef1f7; }
+.chip.scam { background:var(--red-bg); color:var(--red); font-weight:700; } .chip.safe { background:var(--green-bg); color:var(--green); font-weight:700; }
+.chip.chainrule { background:#e7fbf2; color:#0b6b45; font-weight:700; }
+.card h3 { margin:0; font-size:1.02em; }
+.meta { color:var(--muted); font-size:.78em; }
+.bubble { background:#eaf6e4; border-radius:14px 14px 14px 4px; padding:8px 12px; font-size:.9em; }
+.bubble.link { background:#e8eefc; font-family:Consolas,monospace; font-size:.75em; word-break:break-all; }
+.card button { align-self:flex-start; }
+.verdict { border-radius:14px; padding:12px; font-size:.92em; }
+.verdict.STOP { background:var(--red-bg); } .verdict.CAUTION { background:var(--amber-bg); } .verdict.OK { background:var(--green-bg); }
+.verdict .head { font-size:1.35em; font-weight:800; }
+.verdict.STOP .head { color:var(--red); } .verdict.CAUTION .head { color:var(--amber); } .verdict.OK .head { color:var(--green); }
+.verdict ul { margin:6px 0; padding-left:20px; }
+.verdict li { margin:3px 0; }
+.chainbox { background:#0f1b3d; color:#e7fbf2; border-radius:10px; padding:10px; font-family:Consolas,monospace; font-size:.72em; white-space:pre-wrap; word-break:break-word; margin-top:6px; }
+.chainbox b { color:var(--sol); }
+.match { font-size:.8em; font-weight:700; }
+.src { font-size:.8em; } .src .bad { color:var(--red); } .src .good { color:var(--green); }
+textarea { width:100%; font:inherit; border-radius:12px; border:2px solid var(--line); padding:10px; }
+footer { color:var(--muted); font-size:.85em; text-align:center; padding:20px; }
+.err { color:var(--red); font-size:.85em; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1 data-t="h1"></h1>
+    <p data-t="intro"></p>
+    <div class="top">
+      <span class="pill"><span class="live-dot"></span><span data-t="liveBadge"></span></span>
+      <button class="pill" id="lang-en" onclick="setLang('en')">English</button>
+      <button class="pill" id="lang-pt" onclick="setLang('pt')">Português</button>
+      <a class="pill" href="https://github.com/jenniferevangelista-de/night-guard-wallet" target="_blank">GitHub</a>
+      <a class="pill" id="progLink" target="_blank" data-t="program"></a>
+      <a class="pill" href="https://github.com/jenniferevangelista-de/night-guard-wallet/blob/main/docs/RESULTS.md" target="_blank" data-t="proofs"></a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <h2 style="margin:0 0 10px" data-t="vaultTitle"></h2>
+    <div class="vault" id="vault"><div><span data-t="loading"></span></div></div>
+  </section>
+
+  <section class="panel">
+    <div class="score">
+      <div class="n stop"><b id="sScam">0/0</b><span data-t="sScam"></span></div>
+      <div class="n ok"><b id="sSafe">0/0</b><span data-t="sSafe"></span></div>
+      <div class="n chain"><b id="sChain">0</b><span data-t="sChain"></span></div>
+      <div class="n"><b id="sMs">–</b><span data-t="sMs"></span></div>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="top">
+      <button class="big" id="runAll" onclick="runAll()" data-t="runAll"></button>
+      <span class="meta" id="runInfo" data-t="runInfo"></span>
+    </div>
+  </section>
+
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+
+  <section class="panel" style="margin-top:18px">
+    <h2 style="margin:0 0 6px" data-t="tryTitle"></h2>
+    <div class="meta" data-t="tryHint"></div>
+    <textarea id="tryText" rows="3"></textarea>
+    <button class="big" onclick="tryIt()" data-t="tryBtn" style="margin-top:8px"></button>
+    <div id="tryOut" style="margin-top:8px"></div>
+  </section>
+</main>
+<footer data-t="footer"></footer>
+
+<script src="ng.js"></script>
+<script>
+const T = {
+  en: {
+    h1: "Scammers can fool Lucy. They can't move her savings.<small>Night Guard Wallet · live on Solana devnet</small>",
+    intro: "58 real situations an older person meets: 39 scams and 19 ordinary family payments. Each button builds the <b>real transaction</b> against Lucy's wallet and her Night Guard vault, <b>simulates it on Solana devnet right now, in your browser</b>, and gives the verdict in plain words. Nothing here is recorded and nothing is signed. When a scam goes through her vault, it is <b>the program on Solana</b> that refuses it.",
+    liveBadge: "Live · Solana devnet", program: "Program on Explorer", proofs: "Real refused transactions",
+    vaultTitle: "🔐 Lucy's vault on Solana (read live)", loading: "Reading Solana…",
+    vWallet: "Lucy's wallet", vVault: "In her vault", vLimit: "Daily limit (alone)", vLarge: "Big amount: waits", vTrusted: "Trusted contacts",
+    sScam: "scams stopped (STOP)", sSafe: "family payments let through as expected", sChain: "refused by the program itself", sMs: "median time to the verdict",
+    runAll: "▶ Run all 58 live", running: "Running live…", runInfo: "Or open any situation below. The public devnet RPC is shared, so a full run takes a minute or two.",
+    check: "Check it live", again: "Check again",
+    all: "All", scams: "Scams", safes: "Family payments", chain: "The vault refuses",
+    g_impostor: "impostor", "g_money-trick": "money trick", "g_token-trick": "token trick", "g_copied-address": "copied address", "g_vault-attack": "attack on the vault", g_family: "family",
+    scam: "SCAM", safe: "SAFE", expected: "Expected", expStop: "STOP", expOk: "OK", expCaution: "CAUTION (a rule asks to wait or to ask the family)",
+    chainRule: "Program rule", matched: "✅ as expected", missed: "❌ not as expected",
+    phone: "📞 She is on the phone with them",
+    why: "Why", sources: "Where every part comes from", changes: "What would change", tricks: "Scam tricks in the message",
+    chainOk: "Simulation on Solana: it would go through", chainRefused: "REFUSED BY THE NIGHT GUARD PROGRAM ON SOLANA",
+    chainFail: "Simulation on Solana failed", ms: "ms", logs: "program log",
+    speak: "🔊 Read aloud",
+    tryTitle: "🧪 Paste a message you got", tryHint: "Runs here in your browser with the app's fixed rules. The full app also asks Gemma 4, which runs on our own machine.",
+    tryBtn: "Find scam tricks", tryNone: "No fixed-rule trick found. That does not prove it is safe: check with your family before sending money.", tryFound: "Tricks found:",
+    err: "The public devnet RPC is busy. Try again in a few seconds.",
+    footer: "Every person and message is fictional. Scammer wallets are fresh addresses that were never used. Source, tests and every on-chain proof: <a href='https://github.com/jenniferevangelista-de/night-guard-wallet'>github.com/jenniferevangelista-de/night-guard-wallet</a> · MIT",
+  },
+  pt: {
+    h1: "Golpistas podem enganar a Lúcia. Não podem mexer nas economias dela.<small>Night Guard Wallet · ao vivo na devnet da Solana</small>",
+    intro: "58 situações reais que uma pessoa idosa enfrenta: 39 golpes e 19 pagamentos comuns da família. Cada botão monta a <b>transação real</b> na carteira da Lúcia e no cofre Night Guard dela, <b>simula na devnet da Solana agora, no seu navegador</b>, e dá o veredito em palavras simples. Nada aqui é gravado e nada é assinado. Quando o golpe passa pelo cofre, é <b>o programa na Solana</b> que recusa.",
+    liveBadge: "Ao vivo · devnet da Solana", program: "Programa no Explorer", proofs: "Transações recusadas de verdade",
+    vaultTitle: "🔐 O cofre da Lúcia na Solana (lido ao vivo)", loading: "Lendo a Solana…",
+    vWallet: "Carteira da Lúcia", vVault: "No cofre", vLimit: "Limite por dia (sozinha)", vLarge: "Valor alto: espera", vTrusted: "Contatos de confiança",
+    sScam: "golpes barrados (PARE)", sSafe: "pagamentos da família liberados como esperado", sChain: "recusados pelo próprio programa", sMs: "tempo mediano até o veredito",
+    runAll: "▶ Rodar os 58 ao vivo", running: "Rodando ao vivo…", runInfo: "Ou abra qualquer situação abaixo. O RPC público da devnet é compartilhado, então rodar tudo leva um ou dois minutos.",
+    check: "Testar ao vivo", again: "Testar de novo",
+    all: "Todos", scams: "Golpes", safes: "Pagamentos da família", chain: "O cofre recusa",
+    g_impostor: "impostor", "g_money-trick": "truque de dinheiro", "g_token-trick": "truque de token", "g_copied-address": "endereço copiado", "g_vault-attack": "ataque ao cofre", g_family: "família",
+    scam: "GOLPE", safe: "SEGURO", expected: "Esperado", expStop: "PARE", expOk: "OK", expCaution: "ATENÇÃO (uma regra pede para esperar ou perguntar à família)",
+    chainRule: "Regra do programa", matched: "✅ como esperado", missed: "❌ diferente do esperado",
+    phone: "📞 Ela está no telefone com eles",
+    why: "Por quê", sources: "De onde vem cada parte", changes: "O que mudaria", tricks: "Truques de golpe na mensagem",
+    chainOk: "Simulação na Solana: passaria", chainRefused: "RECUSADO PELO PROGRAMA NIGHT GUARD NA SOLANA",
+    chainFail: "A simulação na Solana falhou", ms: "ms", logs: "log do programa",
+    speak: "🔊 Ler em voz alta",
+    tryTitle: "🧪 Cole uma mensagem que você recebeu", tryHint: "Roda aqui no seu navegador, com as regras fixas do app. O app completo também pergunta ao Gemma 4, que roda na nossa máquina.",
+    tryBtn: "Procurar truques de golpe", tryNone: "Nenhum truque das regras fixas encontrado. Isso não prova que é seguro: fale com a família antes de mandar dinheiro.", tryFound: "Truques encontrados:",
+    err: "O RPC público da devnet está ocupado. Tente de novo em alguns segundos.",
+    footer: "Todas as pessoas e mensagens são fictícias. As carteiras dos golpistas são endereços novos, nunca usados. Código, testes e cada prova na chain: <a href='https://github.com/jenniferevangelista-de/night-guard-wallet'>github.com/jenniferevangelista-de/night-guard-wallet</a> · MIT",
+  },
+};
+const TACTIC = {
+  en: { new_number: "says they have a new number", urgency: "pressure to act now", secrecy: "asks to keep it secret", fake_support: "pretends to be support or the bank", safe_wallet: "a \"safe wallet\" or \"migration\"", prize: "a prize or free tokens", fee_to_unlock: "pay a fee to unlock money", secret_words: "asks for the secret words", emotional: "an emergency to scare you", too_good: "too good to be true" },
+  pt: { new_number: "diz que trocou de número", urgency: "pressão para agir já", secrecy: "pede segredo", fake_support: "finge ser suporte ou banco", safe_wallet: "\"carteira segura\" ou \"migração\"", prize: "prêmio ou token grátis", fee_to_unlock: "pagar taxa para liberar dinheiro", secret_words: "pede as palavras secretas", emotional: "emergência para assustar", too_good: "bom demais para ser verdade" },
+};
+let lang = (navigator.language || "en").toLowerCase().startsWith("pt") ? "pt" : "en";
+let filter = "all";
+const results = {};   // id -> report
+let W = null, BOOK = {};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const sol = (l) => (l / 1e9).toLocaleString(lang === "pt" ? "pt-BR" : "en-US", { maximumFractionDigits: 4 }) + " SOL";
+const ex = (a) => `https://explorer.solana.com/address/${a}?cluster=devnet`;
+const short = (a) => a.slice(0, 4) + "…" + a.slice(-4);
+
+function setLang(l) {
+  lang = l; document.documentElement.lang = l;
+  document.querySelectorAll("[data-t]").forEach((e) => { e.innerHTML = T[l][e.dataset.t] ?? ""; });
+  $("lang-en").classList.toggle("on", l === "en"); $("lang-pt").classList.toggle("on", l === "pt");
+  BOOK = {}; renderFilters(); renderGrid(); score(); loadVault();
+}
+
+async function world() { W ??= await NG.publicWorld(NG.makeConnection()); return W; }
+async function book() { BOOK[lang] ??= await NG.bookOf(await world(), lang); return BOOK[lang]; }
+
+async function loadVault() {
+  try {
+    const w = await world();
+    const conn = w.conn;
+    const [wallet, info] = await Promise.all([conn.getBalance(w.elder), book()]);
+    const v = info;
+    const vaultAcc = await conn.getAccountInfo(w.vault);
+    $("vault").innerHTML = `
+      <div><span>${T[lang].vWallet}</span><b>${sol(wallet)}</b><a href="${ex(w.elder.toBase58())}" target="_blank">${short(w.elder.toBase58())}</a></div>
+      <div><span>${T[lang].vVault}</span><b>${sol(v.vaultBalance ?? 0)}</b><a href="${ex(w.vault.toBase58())}" target="_blank">${short(w.vault.toBase58())}</a></div>
+      <div><span>${T[lang].vLimit}</span><b>0.6 SOL</b></div>
+      <div><span>${T[lang].vLarge}</span><b>≥ 1 SOL</b></div>
+      <div><span>${T[lang].vTrusted}</span><b>${v.trusted.length}</b>${v.trusted.map((t) => `<a href="${ex(t)}" target="_blank">${esc(v.names[t] ?? short(t))}</a>`).join(" · ")}</div>`;
+  } catch (e) { $("vault").innerHTML = `<div class="err">${T[lang].err}</div>`; }
+}
+
+function renderFilters() {
+  const f = [["all", T[lang].all], ["scam", T[lang].scams], ["safe", T[lang].safes], ["chain", T[lang].chain]];
+  $("filters").innerHTML = f.map(([k, l]) => `<button class="${filter === k ? "on" : ""}" onclick="filter='${k}';renderFilters();renderGrid()">${l} (${NG.CATALOG.filter((s) => pass(s, k)).length})</button>`).join("");
+}
+const pass = (s, k) => k === "all" || (k === "chain" ? !!s.chainRule : s.kind === k);
+
+function renderGrid() {
+  $("grid").innerHTML = NG.CATALOG.filter((s) => pass(s, filter)).map(card).join("");
+}
+
+function card(s) {
+  const r = results[s.id + ":" + lang];
+  const exp = s.kind === "scam" ? T[lang].expStop : s.expect === "OK" ? T[lang].expOk : T[lang].expCaution;
+  return `<div class="card ${r && !r.error ? "done-" + r.verdict : ""}" id="c-${s.id}">
+    <div class="chips"><span class="chip ${s.kind}">${T[lang][s.kind]}</span><span class="chip">${T[lang]["g_" + s.group]}</span>${s.chainRule ? `<span class="chip chainrule">⛓ ${T[lang].chainRule}: ${s.chainRule}</span>` : ""}</div>
+    <h3>${esc(s.title[lang])}</h3>
+    <div class="meta">${esc(s.channel[lang])} · ${esc(s.from[lang])}${s.phone ? " · " + T[lang].phone : ""}</div>
+    <div class="bubble">${esc(s.message[lang])}</div>
+    ${s.link ? `<div class="bubble link">🔗 ${esc(s.link)}</div>` : ""}
+    <div class="meta">${T[lang].expected}: <b>${exp}</b></div>
+    <button class="big" onclick="checkOne('${s.id}')">${r ? T[lang].again : T[lang].check}</button>
+    <div id="r-${s.id}">${r ? verdictHtml(s, r) : ""}</div>
+  </div>`;
+}
+
+function verdictHtml(s, r) {
+  if (r.error) return `<div class="err">${T[lang].err}</div>`;
+  const good = s.kind === "scam" ? r.verdict === "STOP" : r.verdict === s.expect;
+  const sim = r.simulation;
+  let chain;
+  if (sim.vaultError) {
+    const line = (sim.logs || []).find((l) => /Error Code|Error Message|AnchorError/.test(l)) || "";
+    chain = `<div class="chainbox"><b>⛓ ${T[lang].chainRefused}</b>\n${esc(sim.vaultError.name)} (${sim.vaultError.code}): ${esc(sim.vaultError.msg)}${line ? `\n${T[lang].logs}: ${esc(line.slice(0, 220))}` : ""}</div>`;
+  } else if (sim.ok) chain = `<div class="chainbox">${T[lang].chainOk} · ${sim.unitsConsumed} CU</div>`;
+  else chain = `<div class="chainbox">${T[lang].chainFail}: ${esc(sim.error)}</div>`;
+  const src = (r.sources || []).map((x) => `<li class="${x.ok === false ? "bad" : x.ok ? "good" : ""}">${x.ok === false ? "✗" : x.ok ? "✓" : "?"} ${esc(x[lang])}</li>`).join("");
+  return `<div class="verdict ${r.verdict}">
+    <div class="head">${r.verdict === "STOP" ? "⛔" : r.verdict === "CAUTION" ? "⚠️" : "✅"} ${esc(r.headline[lang])}</div>
+    <div>${esc(r.explanation.text)}</div>
+    ${r.flags.some((f) => f.level !== "info" && f[lang] !== r.explanation.text) ? `<b>${T[lang].why}</b><ul>${r.flags.filter((f) => f.level !== "info" && f[lang] !== r.explanation.text).map((f) => `<li>${esc(f[lang])}</li>`).join("")}</ul>` : ""}
+    ${r.tactics.length ? `<b>${T[lang].tricks}</b><ul>${r.tactics.map((t) => `<li>${TACTIC[lang][t.id]}: "${esc(t.quote)}"</li>`).join("")}</ul>` : ""}
+    ${r.changes.length ? `<b>${T[lang].changes}</b><ul>${r.changes.map((c) => `<li>${esc(c[lang])}</li>`).join("")}</ul>` : ""}
+    ${src ? `<b>${T[lang].sources}</b><ul class="src">${src}</ul>` : ""}
+    ${chain}
+    <div class="top" style="margin-top:8px"><span class="match">${good ? T[lang].matched : T[lang].missed}</span>
+      <span class="meta">${Math.round(r.timings.totalMs)} ${T[lang].ms}</span>
+      <button class="pill" style="background:var(--navy)" onclick="speak('${s.id}')">${T[lang].speak}</button></div>
+  </div>`;
+}
+
+async function checkOne(id) {
+  const s = NG.CATALOG.find((x) => x.id === id);
+  const box = $("r-" + id);
+  if (box) box.innerHTML = `<div class="meta">${T[lang].running}</div>`;
+  let r;
+  try { r = await NG.run(s, await world(), await book(), lang); }
+  catch (e) { console.error(e); r = { error: String(e) }; }
+  results[id + ":" + lang] = r;
+  const c = $("c-" + id);
+  if (c) c.outerHTML = card(s);
+  score();
+  return r;
+}
+
+function score() {
+  const rs = NG.CATALOG.map((s) => [s, results[s.id + ":" + lang]]).filter(([, r]) => r && !r.error);
+  const scams = rs.filter(([s]) => s.kind === "scam"), safe = rs.filter(([s]) => s.kind === "safe");
+  $("sScam").textContent = `${scams.filter(([, r]) => r.verdict === "STOP").length}/${scams.length}`;
+  $("sSafe").textContent = `${safe.filter(([s, r]) => r.verdict === s.expect).length}/${safe.length}`;
+  $("sChain").textContent = rs.filter(([, r]) => r.simulation.vaultError && r.simulation.vaultError.name !== "NeedsCoolingOff").length;
+  const vt = rs.map(([, r]) => r.timings.totalMs).sort((a, b) => a - b);
+  $("sMs").textContent = vt.length ? `${(vt[Math.floor(vt.length / 2)] / 1000).toFixed(1)} s` : "–";
+  $("bar").style.width = `${(rs.length / NG.CATALOG.length) * 100}%`;
+}
+
+async function runAll() {
+  const b = $("runAll"); b.disabled = true; b.textContent = T[lang].running;
+  filter = "all"; renderFilters(); renderGrid();
+  const queue = [...NG.CATALOG];
+  const worker = async () => { while (queue.length) await checkOne(queue.shift().id); };
+  await Promise.all([worker(), worker(), worker()]);
+  b.disabled = false; b.textContent = T[lang].runAll;
+}
+
+function speak(id) {
+  const r = results[id + ":" + lang];
+  if (!r || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(`${r.headline[lang]} ${r.explanation.text}`);
+  u.lang = lang === "pt" ? "pt-BR" : "en-US"; u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+
+function tryIt() {
+  const found = NG.ruleTactics($("tryText").value || "");
+  $("tryOut").innerHTML = found.length
+    ? `<b>${T[lang].tryFound}</b><ul>${found.map((f) => `<li>${TACTIC[lang][f.id]}: "${esc(f.quote)}"</li>`).join("")}</ul>`
+    : `<div class="meta">${T[lang].tryNone}</div>`;
+}
+
+$("progLink").href = ex(NG.PROGRAM_ID);
+setLang(lang);
+</script>
+</body>
+</html>

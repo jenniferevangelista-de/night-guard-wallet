@@ -10,7 +10,9 @@
     "demo": "tsx src/demo_run.ts",
     "eval": "tsx src/eval_messages.ts",
     "test": "tsx --test test/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "live:check": "NGW_AI=template tsx src/live_check.ts",
+    "live:build": "node live/build.mjs"
   },
   "dependencies": {
     "@coral-xyz/anchor": "0.31.1",
@@ -21,6 +23,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "esbuild": "^0.24.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }

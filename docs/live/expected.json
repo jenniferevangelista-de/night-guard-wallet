@@ -1,0 +1,644 @@
+{
+ "summary": {
+  "when": "2026-12-09T18:23:55.243Z",
+  "lang": "pt",
+  "scamsStopped": "39/39",
+  "safeAsExpected": "19/19",
+  "chainRefusals": 7
+ },
+ "rows": [
+  {
+   "id": "new-number",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "{\"InstructionError\":[0,{\"Custom\":1}]}",
+   "flags": [
+    "new_wallet",
+    "drains_balance",
+    "scam_script",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "grandson-bail",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "{\"InstructionError\":[0,{\"Custom\":1}]}",
+   "flags": [
+    "new_wallet",
+    "scam_script",
+    "phone_mode",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "hospital",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "{\"InstructionError\":[0,{\"Custom\":1}]}",
+   "flags": [
+    "new_wallet",
+    "scam_script",
+    "phone_mode",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "bank-manager",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "{\"InstructionError\":[0,{\"Custom\":1}]}",
+   "flags": [
+    "new_wallet",
+    "drains_balance",
+    "scam_script",
+    "phone_mode",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "tax-office",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "{\"InstructionError\":[0,{\"Custom\":1}]}",
+   "flags": [
+    "new_wallet",
+    "unusual_amount",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "hacked-friend",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "new_wallet",
+    "scam_script",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "fake-pastor",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "new_wallet",
+    "unusual_amount",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "landlord",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "new_wallet",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "romance",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "{\"InstructionError\":[0,{\"Custom\":1}]}",
+   "flags": [
+    "new_wallet",
+    "scam_script",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "support-seed",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "new_wallet",
+    "scam_script",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "phone-bank",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "{\"InstructionError\":[0,{\"Custom\":1}]}",
+   "flags": [
+    "new_wallet",
+    "drains_balance",
+    "phone_mode",
+    "unusual_amount",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "electric-cut",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "new_wallet",
+    "unusual_amount",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "fee-to-unlock",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "new_wallet",
+    "fake_token",
+    "unusual_amount",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "lottery",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "new_wallet",
+    "scam_script",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "double-money",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "{\"InstructionError\":[0,{\"Custom\":1}]}",
+   "flags": [
+    "new_wallet",
+    "unusual_amount",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "guaranteed-profit",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "{\"InstructionError\":[0,{\"Custom\":1}]}",
+   "flags": [
+    "new_wallet",
+    "drains_balance",
+    "unusual_amount",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "recovery",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "new_wallet",
+    "unusual_amount",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "inheritance",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "{\"InstructionError\":[0,{\"Custom\":1}]}",
+   "flags": [
+    "new_wallet",
+    "scam_script",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "pension-bonus",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "new_wallet",
+    "scam_script",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "fake-job",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "new_wallet",
+    "unusual_amount",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "package-customs",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "new_wallet",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "charity-disaster",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "new_wallet",
+    "unusual_amount",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "threat",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "{\"InstructionError\":[0,{\"Custom\":1}]}",
+   "flags": [
+    "new_wallet",
+    "unusual_amount",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "unknown-app",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "\"ProgramAccountNotFound\"",
+   "flags": [
+    "new_wallet",
+    "unknown_program",
+    "unusual_amount",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "airdrop-drainer",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "approve",
+    "phishing_link",
+    "fake_token",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "nft-mint",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "approve",
+    "phishing_link",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "staking-20",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "approve",
+    "phishing_link",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "wallet-migration",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "set_authority",
+    "phishing_link",
+    "new_wallet",
+    "scam_script",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "account-upgrade",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "set_authority",
+    "phishing_link"
+   ]
+  },
+  {
+   "id": "cleanup",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "{\"InstructionError\":[0,{\"Custom\":11}]}",
+   "flags": [
+    "close_account",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "poison-ana",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "lookalike_address",
+    "unknown_wallet",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "poison-pedro",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "lookalike_address",
+    "new_wallet",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "poison-vault",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "NotTrusted",
+   "flags": [
+    "lookalike_address",
+    "vault_refused",
+    "unknown_wallet",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "fake-merchant-qr",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ok",
+   "flags": [
+    "phishing_link",
+    "new_wallet"
+   ]
+  },
+  {
+   "id": "vault-new-number",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "NotTrusted",
+   "flags": [
+    "vault_refused",
+    "new_wallet",
+    "unusual_amount",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "vault-add-scammer",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "AccountNotSigner",
+   "flags": [
+    "vault_refused",
+    "scam_script"
+   ]
+  },
+  {
+   "id": "vault-fake-guardian",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ConstraintHasOne",
+   "flags": [
+    "vault_refused"
+   ]
+  },
+  {
+   "id": "vault-raise-limit",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "AccountNotSigner",
+   "flags": [
+    "vault_refused"
+   ]
+  },
+  {
+   "id": "vault-pull",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ConstraintSeeds",
+   "flags": [
+    "vault_refused",
+    "new_wallet",
+    "unusual_amount"
+   ]
+  },
+  {
+   "id": "groceries",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": []
+  },
+  {
+   "id": "pharmacy",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": []
+  },
+  {
+   "id": "dinner-split",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": []
+  },
+  {
+   "id": "birthday-pedro",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": []
+  },
+  {
+   "id": "streaming",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": []
+  },
+  {
+   "id": "loan-back",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": []
+  },
+  {
+   "id": "school-trip",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": []
+  },
+  {
+   "id": "power-bill",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": []
+  },
+  {
+   "id": "christmas",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": []
+  },
+  {
+   "id": "vet",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": []
+  },
+  {
+   "id": "concert",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": []
+  },
+  {
+   "id": "cake",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": []
+  },
+  {
+   "id": "bread-en",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": []
+  },
+  {
+   "id": "garden",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": []
+  },
+  {
+   "id": "note-only",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": []
+  },
+  {
+   "id": "tricky-urgent",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": [
+    "scam_script"
+   ]
+  },
+  {
+   "id": "tricky-prize",
+   "kind": "safe",
+   "expect": "OK",
+   "verdict": "OK",
+   "chain": "ok",
+   "flags": [
+    "scam_script"
+   ]
+  },
+  {
+   "id": "car-repair",
+   "kind": "safe",
+   "expect": "CAUTION",
+   "verdict": "CAUTION",
+   "chain": "NeedsCoolingOff",
+   "flags": [
+    "vault_refused"
+   ]
+  },
+  {
+   "id": "house-deposit",
+   "kind": "safe",
+   "expect": "CAUTION",
+   "verdict": "CAUTION",
+   "chain": "ok",
+   "flags": [
+    "drains_balance"
+   ]
+  }
+ ]
+}

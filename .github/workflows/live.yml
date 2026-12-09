@@ -1,0 +1,26 @@
+# Runs every situation of the live catalog against Solana devnet (no keys, no model) and fails if any verdict
+# differs from what a careful family member would say. Also rebuilds the browser bundle of the live page.
+name: live
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *"
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - working-directory: app
+        run: |
+          npm ci
+          npm run live:build
+          npm run live:check
+          LANG_CHECK=pt npm run live:check

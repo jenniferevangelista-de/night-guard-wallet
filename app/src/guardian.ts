@@ -203,6 +203,9 @@ export async function check(conn: Connection, book: Book, input: CheckInput): Pr
       NotTrusted: "O seu cofre na Solana recusou: essa carteira não está na sua lista de contatos de confiança.",
       OverDailyLimit: "O seu cofre na Solana recusou: passa do seu limite de hoje.",
       NeedsCoolingOff: "Valor alto: o seu cofre na Solana exige um tempo de espera antes de enviar.",
+      AccountNotSigner: "O seu cofre na Solana recusou: mudar contatos ou limites exige a assinatura da sua guardiã, e ela não assinou.",
+      ConstraintHasOne: "O seu cofre na Solana recusou: quem assinou como guardiã NÃO é a guardiã da sua família.",
+      ConstraintSeeds: "O seu cofre na Solana recusou: só a dona do cofre pode tirar dinheiro dele.",
     };
     add("vault_refused", e === "NeedsCoolingOff" ? "medium" : "high", ptMsg[e] ?? `O seu cofre na Solana recusou (${sim.vaultError.msg}).`, `Your vault on Solana refused it: ${sim.vaultError.msg}.`);
   }
@@ -227,7 +230,8 @@ export async function check(conn: Connection, book: Book, input: CheckInput): Pr
   const balance = (sim.changes.find((c) => c.address === book.owner)?.solBefore ?? 0) + (book.vaultBalance ?? 0);
   if (out > 0 && balance > 0 && out / balance >= 0.5) {
     const pct = Math.min(100, Math.round((out / balance) * 100));
-    add("drains_balance", out / balance >= 0.8 ? "critical" : "high",
+    // To a trusted contact (family) it is a warning to think twice, not a block: the vault still applies its own rules.
+    add("drains_balance", trustedDest ? "medium" : out / balance >= 0.8 ? "critical" : "high",
       `Isso leva ${pct}% de todo o seu dinheiro.`, `This takes ${pct}% of all your money.`);
   }
   if (out > 0 && book.usualPayment && out > 3 * book.usualPayment && !trustedDest) {
@@ -272,7 +276,10 @@ export async function check(conn: Connection, book: Book, input: CheckInput): Pr
   }
   const tactics = (await tacticsP);
   if (tactics.tactics.length && (out > 0 || flags.length)) {
-    add("scam_script", tactics.tactics.length >= 2 ? "high" : "medium",
+    // One pressure word ("urgent", "prize") in a message from a saved contact paying a trusted contact is
+    // ordinary family talk; it is shown, but it does not change the verdict. Two or more tricks always count.
+    const familyTalk = trustedDest && input.sender?.known && tactics.tactics.length < 2 && !flags.length;
+    add("scam_script", familyTalk ? "info" : tactics.tactics.length >= 2 ? "high" : "medium",
       "A mensagem que veio junto usa truques comuns de golpe.", "The message that came with it uses common scam tricks.");
   }
   if (input.phoneMode && out > 0 && !trustedDest) {

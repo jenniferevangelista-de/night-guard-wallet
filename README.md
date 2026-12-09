@@ -15,7 +15,9 @@ Built for the [MLH Solana Hackathon](https://events.mlh.com/events/15200-solana-
 
 ![The "son with a new number" asks for 1.8 SOL: Night Guard says STOP in plain words, and Lucy asks Ana to decide](docs/img/demo.gif)
 
-### ▶ [Try the interactive demo](https://jenniferevangelista-de.github.io/night-guard-wallet/demo/) · click the 7 situations, hear the verdict, paste your own message
+### ▶ [Try it live on Solana devnet](https://jenniferevangelista-de.github.io/night-guard-wallet/live/) · 58 real situations (39 scams, 19 family payments), each one a real transaction simulated on devnet in your browser
+
+Nothing in the live app is recorded: every button builds the transaction against Lucy's wallet and vault and simulates it on devnet right now. Last full run: **39/39 scams stopped, 19/19 family payments let through as expected**, and the scams sent through her vault are **refused by the program itself** (`NotTrusted`, `AccountNotSigner`, `ConstraintHasOne`, `ConstraintSeeds`). The same check runs every day on GitHub Actions ([live.yml](.github/workflows/live.yml)) and fails if a single verdict changes. The original 7-situation replay, with Gemma's own words, is still at [demo/](https://jenniferevangelista-de.github.io/night-guard-wallet/demo/).
 
 ## What makes it different
 

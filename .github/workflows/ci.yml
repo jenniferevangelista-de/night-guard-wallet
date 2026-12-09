@@ -18,3 +18,5 @@ jobs:
           npm ci
           NGW_AI=template npm test
           npx tsc --noEmit
+          npm run live:build
+          git diff --exit-code ../docs/live/ng.js || (echo "docs/live/ng.js is out of date: run npm run live:build" && exit 1)
