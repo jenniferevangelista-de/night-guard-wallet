@@ -198,8 +198,8 @@ async function loadVault() {
     $("vault").innerHTML = `
       <div><span>${T[lang].vWallet}</span><b>${sol(wallet)}</b><a href="${ex(w.elder.toBase58())}" target="_blank">${short(w.elder.toBase58())}</a></div>
       <div><span>${T[lang].vVault}</span><b>${sol(v.vaultBalance ?? 0)}</b><a href="${ex(w.vault.toBase58())}" target="_blank">${short(w.vault.toBase58())}</a></div>
-      <div><span>${T[lang].vLimit}</span><b>0.6 SOL</b></div>
-      <div><span>${T[lang].vLarge}</span><b>≥ 1 SOL</b></div>
+      <div><span>${T[lang].vLimit}</span><b>${sol(6e8)}</b></div>
+      <div><span>${T[lang].vLarge}</span><b>≥ ${sol(1e9)}</b></div>
       <div><span>${T[lang].vTrusted}</span><b>${v.trusted.length}</b>${v.trusted.map((t) => `<a href="${ex(t)}" target="_blank">${esc(v.names[t] ?? short(t))}</a>`).join(" · ")}</div>`;
   } catch (e) { $("vault").innerHTML = `<div class="err">${T[lang].err}</div>`; }
 }
@@ -275,7 +275,7 @@ function score() {
   $("sSafe").textContent = `${safe.filter(([s, r]) => r.verdict === s.expect).length}/${safe.length}`;
   $("sChain").textContent = rs.filter(([, r]) => r.simulation.vaultError && r.simulation.vaultError.name !== "NeedsCoolingOff").length;
   const vt = rs.map(([, r]) => r.timings.totalMs).sort((a, b) => a - b);
-  $("sMs").textContent = vt.length ? `${(vt[Math.floor(vt.length / 2)] / 1000).toFixed(1)} s` : "–";
+  $("sMs").textContent = vt.length ? `${(vt[Math.floor(vt.length / 2)] / 1000).toLocaleString(lang === "pt" ? "pt-BR" : "en-US", { maximumFractionDigits: 1 })} s` : "–";
   $("bar").style.width = `${(rs.length / NG.CATALOG.length) * 100}%`;
 }
 
