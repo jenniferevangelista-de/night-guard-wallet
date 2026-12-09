@@ -206,6 +206,11 @@ export async function check(conn: Connection, book: Book, input: CheckInput): Pr
       AccountNotSigner: "O seu cofre na Solana recusou: mudar contatos ou limites exige a assinatura da sua guardiã, e ela não assinou.",
       ConstraintHasOne: "O seu cofre na Solana recusou: quem assinou como guardiã NÃO é a guardiã da sua família.",
       ConstraintSeeds: "O seu cofre na Solana recusou: só a dona do cofre pode tirar dinheiro dele.",
+      NeedsGuardian: "O seu cofre na Solana recusou: esse dinheiro só sai com o \"sim\" da sua guardiã (vários pedidos pequenos juntos não furam o limite do dia).",
+      WrongDestination: "O seu cofre na Solana recusou: trocaram o destino do pedido que a sua guardiã aprovou.",
+      Frozen: "O seu cofre está PAUSADO pela família: nada sai até você e a sua guardiã destravarem juntas.",
+      NotAllowed: "O seu cofre na Solana recusou: só você ou a sua guardiã podem fazer isso.",
+      GuardianIsOwner: "O seu cofre na Solana recusou: a guardiã precisa ser outra pessoa.",
     };
     add("vault_refused", e === "NeedsCoolingOff" ? "medium" : "high", ptMsg[e] ?? `O seu cofre na Solana recusou (${sim.vaultError.msg}).`, `Your vault on Solana refused it: ${sim.vaultError.msg}.`);
   }

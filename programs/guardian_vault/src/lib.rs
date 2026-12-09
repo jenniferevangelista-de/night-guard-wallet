@@ -10,6 +10,9 @@
 //! - Every request emits an event, so the family sees it live from the chain.
 //! - A community scam list: when a guardian refuses a scam, they can report the wallet on-chain.
 //!   Every Night Guard wallet reads the list, so one family's "no" protects every other family.
+//!   Only a real family can report: its vault must be a week old and hold savings (no throwaway vaults).
+//! - A **pause button**: Lucy or Ana can freeze the vault alone the moment something feels wrong;
+//!   unfreezing needs both of them.
 
 use anchor_lang::prelude::*;
 use anchor_lang::system_program;
@@ -18,6 +21,10 @@ declare_id!("8BtGEAMv12hh24JQYmWUJZ8Y547y72n4LDfppv3CTDJ5");
 
 pub const MAX_TRUSTED: usize = 8;
 const DAY: i64 = 86_400;
+/// A vault must be this old before its family can report a wallet to the community list.
+pub const MIN_VAULT_AGE_SECS: i64 = 7 * DAY;
+/// ...and hold at least this much (0.1 SOL above its rent), so fake families cost real money.
+pub const MIN_REPORTER_SAVINGS: u64 = 100_000_000;
 
 #[program]
 pub mod guardian_vault {
@@ -44,6 +51,8 @@ pub mod guardian_vault {
         v.next_request = 0;
         v.trusted = Vec::new();
         v.bump = ctx.bumps.vault;
+        v.opened_at = Clock::get()?.unix_timestamp;
+        v.frozen = false;
         emit!(VaultOpened { vault: v.key(), owner: v.owner, guardian, daily_limit, large_amount, cooling_off_secs });
         Ok(())
     }
@@ -99,6 +108,7 @@ pub mod guardian_vault {
         let to = ctx.accounts.to.key();
         {
             let v = &mut ctx.accounts.vault;
+            require!(!v.frozen, VaultError::Frozen);
             roll_day(v, now);
             require!(v.trusted.contains(&to), VaultError::NotTrusted);
             require!(amount < v.large_amount, VaultError::NeedsCoolingOff);
@@ -161,11 +171,16 @@ pub mod guardian_vault {
             require_keys_eq!(r.to, ctx.accounts.to.key(), VaultError::WrongDestination);
             (r.amount, r.to, r.needs_guardian)
         };
+        require!(!ctx.accounts.vault.frozen, VaultError::Frozen);
         // The daily limit counts what the owner spends alone; a payment the guardian approved does not use it up.
+        // It is checked again here, at the moment the money moves: many small requests opened on the same day
+        // cannot add up past the limit without the guardian.
         if !supervised {
             let v = &mut ctx.accounts.vault;
             roll_day(v, now);
-            v.spent_today = v.spent_today.saturating_add(amount);
+            let after = v.spent_today.checked_add(amount).ok_or(VaultError::NeedsGuardian)?;
+            require!(after <= v.daily_limit, VaultError::NeedsGuardian);
+            v.spent_today = after;
         }
         pay(&ctx.accounts.vault.to_account_info(), &ctx.accounts.to.to_account_info(), amount)?;
         emit!(Executed { request: ctx.accounts.req.key(), to, amount });
@@ -185,10 +200,15 @@ pub mod guardian_vault {
     /// Nobody can report a wallet that never asked their family for money.
     pub fn report_scam(ctx: Context<ReportScam>, address: Pubkey, reason: u8) -> Result<()> {
         require!(address != ctx.accounts.vault.owner && !ctx.accounts.vault.trusted.contains(&address), VaultError::BadSettings);
+        let now = Clock::get()?.unix_timestamp;
+        // No throwaway families: the reporting vault must be a week old and hold real savings.
+        require!(now.saturating_sub(ctx.accounts.vault.opened_at) >= MIN_VAULT_AGE_SECS, VaultError::VaultTooNew);
+        let vault_info = ctx.accounts.vault.to_account_info();
+        let rent = Rent::get()?.minimum_balance(vault_info.data_len());
+        require!(vault_info.lamports().saturating_sub(rent) >= MIN_REPORTER_SAVINGS, VaultError::NotARealFamily);
         let proof = &ctx.accounts.proof;
         require_keys_eq!(proof.to, address, VaultError::NoProof);
         require!(proof.status == Status::Rejected as u8, VaultError::NoProof);
-        let now = Clock::get()?.unix_timestamp;
         let r = &mut ctx.accounts.report;
         if r.reports == 0 {
             r.address = address;
@@ -209,6 +229,33 @@ pub mod guardian_vault {
         r.reports = r.reports.saturating_sub(1);
         r.last_at = Clock::get()?.unix_timestamp;
         emit!(ScamReportWithdrawn { address, vault: ctx.accounts.vault.key(), reports: r.reports });
+        Ok(())
+    }
+
+    /// The pause button. Freezing only makes the vault safer, so the owner or the guardian can press it alone:
+    /// nothing leaves the vault until both of them unfreeze it.
+    pub fn freeze(ctx: Context<OwnerOrGuardian>) -> Result<()> {
+        let v = &mut ctx.accounts.vault;
+        v.frozen = true;
+        emit!(FrozenChanged { vault: v.key(), frozen: true, by: ctx.accounts.signer.key() });
+        Ok(())
+    }
+
+    /// Unfreezing needs both signatures: a scammer on the phone with the owner can't undo the pause.
+    pub fn unfreeze(ctx: Context<OwnerAndGuardian>) -> Result<()> {
+        let v = &mut ctx.accounts.vault;
+        v.frozen = false;
+        emit!(FrozenChanged { vault: v.key(), frozen: false, by: ctx.accounts.owner.key() });
+        Ok(())
+    }
+
+    /// Hands the guardian role to someone else (a new phone, another relative). Owner and current guardian both sign.
+    pub fn replace_guardian(ctx: Context<OwnerAndGuardian>, new_guardian: Pubkey) -> Result<()> {
+        let v = &mut ctx.accounts.vault;
+        require!(new_guardian != v.owner && new_guardian != v.key(), VaultError::GuardianIsOwner);
+        let old = v.guardian;
+        v.guardian = new_guardian;
+        emit!(GuardianReplaced { vault: v.key(), old, new: new_guardian });
         Ok(())
     }
 }
@@ -248,6 +295,10 @@ pub struct Vault {
     #[max_len(MAX_TRUSTED)]
     pub trusted: Vec<Pubkey>,
     pub bump: u8,
+    /// v2. Vaults opened before v2 read 0 here (opened long ago).
+    pub opened_at: i64,
+    /// v2. The pause button.
+    pub frozen: bool,
 }
 
 #[account]
@@ -428,6 +479,10 @@ pub struct GuardianDecided { pub request: Pubkey, pub approve: bool }
 pub struct Executed { pub request: Pubkey, pub to: Pubkey, pub amount: u64 }
 #[event]
 pub struct Cancelled { pub request: Pubkey, pub by: Pubkey }
+#[event]
+pub struct FrozenChanged { pub vault: Pubkey, pub frozen: bool, pub by: Pubkey }
+#[event]
+pub struct GuardianReplaced { pub vault: Pubkey, pub old: Pubkey, pub new: Pubkey }
 
 #[error_code]
 pub enum VaultError {
@@ -463,4 +518,10 @@ pub enum VaultError {
     ZeroAmount,
     #[msg("No proof: only a wallet that asked this family for money, and was refused by the guardian, can be reported")]
     NoProof,
+    #[msg("This vault is paused by the family: nothing leaves until the owner and the guardian unfreeze it")]
+    Frozen,
+    #[msg("Only a family vault at least a week old can report to the community scam list")]
+    VaultTooNew,
+    #[msg("Only a family vault holding real savings (0.1 SOL or more) can report to the community scam list")]
+    NotARealFamily,
 }

@@ -20,3 +20,41 @@ jobs:
           npx tsc --noEmit
           npm run live:build
           git diff --exit-code ../docs/live/ng.js || (echo "docs/live/ng.js is out of date: run npm run live:build" && exit 1)
+
+  # The real compiled program on a local Solana (LiteSVM): one test per scam move and per rule boundary.
+  program:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the program (official Anchor image)
+        run: |
+          docker run --rm -v "$PWD":/work -w /work solanafoundation/anchor:v0.31.1 bash -lc 'anchor build && chmod -R a+rwX target'
+          ls -la target/deploy/guardian_vault.so
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: The chain says no to every scam
+        working-directory: app
+        run: |
+          npm ci
+          npx tsx --test test/program.test.ts
+      - name: The app's IDL matches the program
+        run: |
+          node -e '
+            const a = require("./target/idl/guardian_vault.json"), b = require("./app/src/idl/guardian_vault.json");
+            const sig = (d) => JSON.stringify({ i: d.instructions.map((x) => [x.name, x.discriminator, x.args, x.accounts.map((c) => c.name)]),
+              e: d.errors, t: d.types.map((t) => [t.name, t.type.fields?.map((f) => [f.name, f.type])]), ev: d.events });
+            if (sig(a) !== sig(b)) { console.error("app/src/idl/guardian_vault.json is out of date: copy target/idl/guardian_vault.json"); process.exit(1); }
+            console.log("IDL ok");'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: program-build
+          retention-days: 7
+          path: |
+            target/deploy/guardian_vault.so
+            target/idl/guardian_vault.json
+            target/types/guardian_vault.ts
