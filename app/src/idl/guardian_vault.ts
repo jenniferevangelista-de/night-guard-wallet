@@ -228,6 +228,53 @@ export type GuardianVault = {
       "args": []
     },
     {
+      "name": "freeze",
+      "docs": [
+        "The pause button. Freezing only makes the vault safer, so the owner or the guardian can press it alone:",
+        "nothing leaves the vault until both of them unfreeze it."
+      ],
+      "discriminator": [
+        255,
+        91,
+        207,
+        84,
+        251,
+        194,
+        254,
+        63
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.owner",
+                "account": "vault"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "guardianDecide",
       "docs": [
         "The family guardian says yes or no, with an on-chain signature."
@@ -382,6 +429,66 @@ export type GuardianVault = {
       "args": [
         {
           "name": "contact",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "replaceGuardian",
+      "docs": [
+        "Hands the guardian role to someone else (a new phone, another relative). Owner and current guardian both sign."
+      ],
+      "discriminator": [
+        125,
+        29,
+        53,
+        92,
+        50,
+        12,
+        100,
+        163
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "guardian",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "newGuardian",
           "type": "pubkey"
         }
       ]
@@ -715,6 +822,61 @@ export type GuardianVault = {
       ]
     },
     {
+      "name": "unfreeze",
+      "docs": [
+        "Unfreezing needs both signatures: a scammer on the phone with the owner can't undo the pause."
+      ],
+      "discriminator": [
+        133,
+        160,
+        68,
+        253,
+        80,
+        232,
+        218,
+        247
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "guardian",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "withdrawReport",
       "docs": [
         "A family takes its own report back (a mistake). Its mark is closed, so it could report again later."
@@ -882,6 +1044,19 @@ export type GuardianVault = {
       ]
     },
     {
+      "name": "frozenChanged",
+      "discriminator": [
+        223,
+        64,
+        57,
+        47,
+        168,
+        188,
+        36,
+        90
+      ]
+    },
+    {
       "name": "guardianDecided",
       "discriminator": [
         137,
@@ -892,6 +1067,19 @@ export type GuardianVault = {
         212,
         8,
         44
+      ]
+    },
+    {
+      "name": "guardianReplaced",
+      "discriminator": [
+        222,
+        10,
+        242,
+        148,
+        199,
+        14,
+        133,
+        133
       ]
     },
     {
@@ -1066,6 +1254,21 @@ export type GuardianVault = {
       "code": 6015,
       "name": "noProof",
       "msg": "No proof: only a wallet that asked this family for money, and was refused by the guardian, can be reported"
+    },
+    {
+      "code": 6016,
+      "name": "frozen",
+      "msg": "This vault is paused by the family: nothing leaves until the owner and the guardian unfreeze it"
+    },
+    {
+      "code": 6017,
+      "name": "vaultTooNew",
+      "msg": "Only a family vault at least a week old can report to the community scam list"
+    },
+    {
+      "code": 6018,
+      "name": "notARealFamily",
+      "msg": "Only a family vault holding real savings (0.1 SOL or more) can report to the community scam list"
     }
   ],
   "types": [
@@ -1106,6 +1309,26 @@ export type GuardianVault = {
       }
     },
     {
+      "name": "frozenChanged",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "frozen",
+            "type": "bool"
+          },
+          {
+            "name": "by",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
       "name": "guardianDecided",
       "type": {
         "kind": "struct",
@@ -1117,6 +1340,26 @@ export type GuardianVault = {
           {
             "name": "approve",
             "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "guardianReplaced",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "old",
+            "type": "pubkey"
+          },
+          {
+            "name": "new",
+            "type": "pubkey"
           }
         ]
       }
@@ -1423,6 +1666,20 @@ export type GuardianVault = {
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "openedAt",
+            "docs": [
+              "v2. Vaults opened before v2 read 0 here (opened long ago)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "frozen",
+            "docs": [
+              "v2. The pause button."
+            ],
+            "type": "bool"
           }
         ]
       }
