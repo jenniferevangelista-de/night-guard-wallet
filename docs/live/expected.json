@@ -1,10 +1,10 @@
 {
  "summary": {
-  "when": "2026-12-09T18:23:55.243Z",
+  "when": "2026-12-10T07:29:57.806Z",
   "lang": "pt",
-  "scamsStopped": "39/39",
+  "scamsStopped": "42/42",
   "safeAsExpected": "19/19",
-  "chainRefusals": 7
+  "chainRefusals": 10
  },
  "rows": [
   {
@@ -478,6 +478,37 @@
     "vault_refused",
     "new_wallet",
     "unusual_amount"
+   ]
+  },
+  {
+   "id": "vault-split",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "NeedsGuardian",
+   "flags": [
+    "vault_refused",
+    "drains_balance"
+   ]
+  },
+  {
+   "id": "vault-take-guardian",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ConstraintHasOne",
+   "flags": [
+    "vault_refused"
+   ]
+  },
+  {
+   "id": "vault-unpause",
+   "kind": "scam",
+   "expect": "STOP",
+   "verdict": "STOP",
+   "chain": "ConstraintHasOne",
+   "flags": [
+    "vault_refused"
    ]
   },
   {
