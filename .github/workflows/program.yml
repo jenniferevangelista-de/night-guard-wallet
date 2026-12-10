@@ -32,6 +32,11 @@ jobs:
             anchor build
             ls -la target/deploy/guardian_vault.so
             solana balance
+            PID=$(solana address -k target/deploy/guardian_vault-keypair.json)
+            NEED=$(stat -c%s target/deploy/guardian_vault.so)
+            HAVE=$(solana program show $PID | awk "/Data Length/{print \$3}" || echo 0)
+            if [ -n "$HAVE" ] && [ "$HAVE" -gt 0 ] && [ "$NEED" -gt "$HAVE" ]; then solana program extend $PID $((NEED - HAVE + 16384)); fi
+            trap "solana program close --buffers > /dev/null 2>&1 || true" EXIT
             solana program deploy target/deploy/guardian_vault.so --program-id target/deploy/guardian_vault-keypair.json --max-sign-attempts 30
             solana program show $(solana address -k target/deploy/guardian_vault-keypair.json)
             solana balance
