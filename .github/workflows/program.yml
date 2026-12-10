@@ -40,7 +40,7 @@ jobs:
           if [ -n "$HAVE" ] && [ "$HAVE" -gt 0 ] && [ "$NEED" -gt "$HAVE" ]; then solana program extend $PID $((NEED - HAVE + 16384)); fi
           trap "solana program close --buffers > /dev/null 2>&1 || true" EXIT
           solana balance
-          solana program deploy target/deploy/guardian_vault.so --program-id /tmp/keys/guardian_vault-keypair.json --max-sign-attempts 30 --use-rpc
+          solana program deploy target/deploy/guardian_vault.so --program-id /tmp/keys/guardian_vault-keypair.json --max-sign-attempts 50 --with-compute-unit-price 10000
           solana program show $PID
           solana balance
       - name: Delete the keys
