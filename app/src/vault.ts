@@ -130,6 +130,12 @@ export function ix(conn: Connection) {
       }).instruction(),
     cancel: (signer: PublicKey, owner: PublicKey, req: PublicKey) =>
       p.methods.cancel().accountsPartial({ signer, rentTo: owner, vault: vaultPda(owner), req }).instruction(),
+    freeze: (signer: PublicKey, owner: PublicKey) =>
+      p.methods.freeze().accountsPartial({ signer, vault: vaultPda(owner) }).instruction(),
+    unfreeze: (owner: PublicKey, guardian: PublicKey) =>
+      p.methods.unfreeze().accountsPartial({ owner, guardian, vault: vaultPda(owner) }).instruction(),
+    replaceGuardian: (owner: PublicKey, guardian: PublicKey, newGuardian: PublicKey) =>
+      p.methods.replaceGuardian(newGuardian).accountsPartial({ owner, guardian, vault: vaultPda(owner) }).instruction(),
   };
 }
 

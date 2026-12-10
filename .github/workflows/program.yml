@@ -23,32 +23,31 @@ jobs:
         run: |
           npm ci
           npx tsx src/export_keys.ts /tmp/keys
-      - name: Build and deploy (official Anchor image)
+      # Devnet only accepts SBPF v3 programs since SIMD-0500 (Dec 2026): build with Agave 4.4.2 for --arch v3.
+      - name: Agave CLI 4.4.2
         run: |
-          docker run --rm --network host -v "$PWD":/work -v /tmp/keys:/keys -w /work solanafoundation/anchor:v0.31.1 bash -lc '
-            set -e
-            solana config set --url https://api.devnet.solana.com --keypair /keys/deployer.json > /dev/null
-            mkdir -p target/deploy && cp /keys/guardian_vault-keypair.json target/deploy/
-            anchor build
-            ls -la target/deploy/guardian_vault.so
-            solana balance
-            PID=$(solana address -k target/deploy/guardian_vault-keypair.json)
-            NEED=$(stat -c%s target/deploy/guardian_vault.so)
-            HAVE=$(solana program show $PID | awk "/Data Length/{print \$3}" || echo 0)
-            if [ -n "$HAVE" ] && [ "$HAVE" -gt 0 ] && [ "$NEED" -gt "$HAVE" ]; then solana program extend $PID $((NEED - HAVE + 16384)); fi
-            trap "solana program close --buffers > /dev/null 2>&1 || true" EXIT
-            solana program deploy target/deploy/guardian_vault.so --program-id target/deploy/guardian_vault-keypair.json --max-sign-attempts 30
-            solana program show $(solana address -k target/deploy/guardian_vault-keypair.json)
-            solana balance
-            rm -f target/deploy/guardian_vault-keypair.json
-            chmod -R a+rwX target'
+          sh -c "$(curl -sSfL https://release.anza.xyz/v4.4.2/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
+      - name: Build (SBPF v3) and deploy in place
+        run: |
+          set -e
+          solana --version
+          cargo-build-sbf --manifest-path programs/guardian_vault/Cargo.toml --arch v3
+          solana config set --url https://api.devnet.solana.com --keypair /tmp/keys/deployer.json > /dev/null
+          PID=$(solana address -k /tmp/keys/guardian_vault-keypair.json)
+          NEED=$(stat -c%s target/deploy/guardian_vault.so)
+          HAVE=$(solana program show $PID | awk '/Data Length/{print $3}' || echo 0)
+          if [ -n "$HAVE" ] && [ "$HAVE" -gt 0 ] && [ "$NEED" -gt "$HAVE" ]; then solana program extend $PID $((NEED - HAVE + 16384)); fi
+          trap "solana program close --buffers > /dev/null 2>&1 || true" EXIT
+          solana balance
+          solana program deploy target/deploy/guardian_vault.so --program-id /tmp/keys/guardian_vault-keypair.json --max-sign-attempts 30 --use-rpc
+          solana program show $PID
+          solana balance
       - name: Delete the keys
         if: always()
         run: rm -rf /tmp/keys
       - uses: actions/upload-artifact@v4
         with:
-          name: program-idl
+          name: program-so
           retention-days: 7
-          path: |
-            target/idl/guardian_vault.json
-            target/types/guardian_vault.ts
+          path: target/deploy/guardian_vault.so

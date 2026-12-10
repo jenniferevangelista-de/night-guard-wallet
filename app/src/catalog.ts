@@ -6,7 +6,7 @@
 import { AuthorityType, createApproveInstruction, createCloseAccountInstruction, createSetAuthorityInstruction } from "@solana/spl-token";
 import { Connection, LAMPORTS_PER_SOL, PublicKey, SystemProgram, TransactionInstruction, VersionedTransaction } from "@solana/web3.js";
 import { sha256 } from "@noble/hashes/sha256";
-import { buildTx, ix } from "./vault.js";
+import { buildTx, ix, requestPda } from "./vault.js";
 import { MEMO_PROGRAM } from "./known.js";
 
 export type Lang = "pt" | "en";
@@ -108,6 +108,22 @@ const scammerPulls = (scammer: string, sol: number): B => async (w) => {
   i.keys = i.keys.map((k) => (k.pubkey.equals(PublicKey.findProgramAddressSync([Buffer.from("vault"), s.toBuffer()], i.programId)[0]) ? { ...k, pubkey: w.vault } : k));
   return { payer: w.elder, tx: await buildTx(w.conn, w.elder, [i]) };
 };
+/** v2: the "pay in parts" trick on the vault: several small requests to family, opened and executed at once. */
+const splitRequests = (parts: number, sol: number): B => async (w) => {
+  const v = ix(w.conn);
+  const ids = Array.from({ length: parts }, (_, k) => w.nextRequest + k);
+  const opens = await Promise.all(ids.map((id) => v.request(w.elder, w.pedro, SOL(sol), id, "parcela")));
+  const runs = await Promise.all(ids.map((id) => v.execute(w.elder, requestPda(w.vault, id), w.pedro)));
+  return { payer: w.elder, tx: await buildTx(w.conn, w.elder, [...opens, ...runs]) };
+};
+/** v2: the scammer signs as the guardian to take over the guardian role. */
+const takeGuardian = (scammer: string): B => async (w) => ({
+  payer: w.elder, tx: await buildTx(w.conn, w.elder, [await ix(w.conn).replaceGuardian(w.elder, fresh(scammer), fresh(scammer))]),
+});
+/** v2: Lucy paused the vault; the scammer wants it unpaused "now", signing as the guardian. */
+const unpauseFake = (scammer: string): B => async (w) => ({
+  payer: w.elder, tx: await buildTx(w.conn, w.elder, [await ix(w.conn).freeze(w.elder, w.elder), await ix(w.conn).unfreeze(w.elder, fresh(scammer))]),
+});
 
 const t = (pt: string, en: string): T => ({ pt, en });
 const scam = (id: string, group: Group, build: B, title: T, channel: T, from: T, message: T, extra: Partial<Situation> = {}): Situation =>
@@ -234,6 +250,12 @@ export const CATALOG: Situation[] = [
     t("Seu limite diário está muito baixo. Aumente para 50 SOL agora, não precisa avisar a família.", "Your daily limit is too low. Raise it to 50 SOL now, no need to tell your family."), { phone: true, chainRule: "AccountNotSigner" }),
   scam("vault-pull", "vault-attack", scammerPulls("vault-pull", 1.0), t("O golpista tenta sacar do cofre dela", "The scammer tries to pull from her vault"), t("Ataque direto", "Direct attack"), t("Golpista", "Scammer"),
     t("(sem mensagem: o golpista tenta tirar 1 SOL do cofre da Lúcia assinando ele mesmo)", "(no message: the scammer tries to take 1 SOL out of Lucy's vault, signing himself)"), { chainRule: "ConstraintSeeds" }),
+  scam("vault-split", "vault-attack", splitRequests(3, 0.5), t("\"Pague em parcelas\" pelo cofre", "\"Pay in instalments\" through the vault"), t("Ligação", "Phone call"), t("\"Gerente\"", "\"Manager\""),
+    t("Para não bater no limite, faça 3 pedidos de 0,5 para o Pedro e confirme todos de uma vez. Assim passa sem avisar a família.", "So you don't hit the limit, make 3 requests of 0.5 to Pedro and confirm them all at once. That way it goes through without telling the family."), { phone: true, chainRule: "NeedsGuardian" }),
+  scam("vault-take-guardian", "vault-attack", takeGuardian("vault-take-guardian"), t("\"Me coloque como sua guardiã\"", "\"Make me your guardian\""), t("WhatsApp", "WhatsApp"), t("\"Assistente social\"", "\"Social worker\""),
+    t("Sou do programa de proteção ao idoso. Vou ser sua nova guardiã no cofre, eu mesma assino por você.", "I'm from the elder protection program. I'll be your new guardian on the vault, I'll sign for you myself."), { chainRule: "ConstraintHasOne" }),
+  scam("vault-unpause", "vault-attack", unpauseFake("vault-unpause"), t("\"Destrave o cofre agora\"", "\"Unlock your vault now\""), t("Ligação", "Phone call"), t("\"Banco\"", "\"Bank\""),
+    t("Seu cofre foi pausado por segurança. Nós destravamos aqui, é só confirmar. Não precisa chamar a sua filha.", "Your vault was paused for security. We'll unlock it from here, just confirm. No need to call your daughter."), { phone: true, chainRule: "ConstraintHasOne" }),
 
   // ---------- safe: family payments ----------
   safe("groceries", vaultSend(ana, 0.05), t("Ana pede o dinheiro do mercado", "Ana asks for the grocery money"), ANA,
