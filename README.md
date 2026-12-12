@@ -15,13 +15,28 @@ Built for the [MLH Solana Hackathon](https://events.mlh.com/events/15200-solana-
 
 ![The "son with a new number" asks for 1.8 SOL: Night Guard says STOP in plain words, and Lucy asks Ana to decide](docs/img/demo.gif)
 
-### ▶ [Try it live on Solana devnet](https://jenniferevangelista-de.github.io/night-guard-wallet/live/) · 58 real situations (39 scams, 19 family payments), each one a real transaction simulated on devnet in your browser
+## 🆕 v2, funded by a Solana Microgrant (MLH × Solana)
 
-Nothing in the live app is recorded: every button builds the transaction against Lucy's wallet and vault and simulates it on devnet right now. Last full run: **39/39 scams stopped, 19/19 family payments let through as expected**, and the scams sent through her vault are **refused by the program itself** (`NotTrusted`, `AccountNotSigner`, `ConstraintHasOne`, `ConstraintSeeds`). The same check runs every day on GitHub Actions ([live.yml](.github/workflows/live.yml)) and fails if a single verdict changes. The original 7-situation replay, with Gemma's own words, is still at [demo/](https://jenniferevangelista-de.github.io/night-guard-wallet/demo/).
+> **Scammers can fool Lucy. They can't move her savings.**
+
+After the hackathon, Night Guard Wallet received a **Solana Microgrant from MLH and the Solana Foundation**. v2 moves the protection from the app into the chain itself:
+
+| v1 (hackathon) | **v2 (now on devnet)** |
+|---|---|
+| 7 scam replays, recorded | **[Try the scam yourself](https://jenniferevangelista-de.github.io/night-guard-wallet/live/)**: 61 situations, each one a real transaction built against Lucy's wallet and vault and simulated on devnet in your browser |
+| The daily limit was checked when a request was opened | **Checked again when money moves**: ten small requests opened at once can no longer add up past the limit without Ana (`NeedsGuardian`) |
+| No way to stop everything at once | **Pause button**: Lucy or Ana can freeze the vault alone; unfreezing needs **both** signatures, so a scammer on the phone can't say "unfreeze it now" (`Frozen`) |
+| The guardian was fixed | **Guardian hand-over** only with Lucy **and** the current guardian signing |
+| Anyone with a vault could report | **No throwaway families on the scam list**: only a vault at least 7 days old holding 0.1 SOL of savings can report |
+| Tests of the app | **40 program tests on LiteSVM** in CI, one per scam move and rule boundary, plus a daily live check on devnet |
+
+**Last live run on the v2 program: 42/42 scams stopped, 19/19 family payments let through, 10 of them refused by the program itself** (`NotTrusted`, `NeedsGuardian`, `AccountNotSigner`, `ConstraintHasOne`, `ConstraintSeeds`). The same 61 situations run every day on GitHub Actions ([live.yml](.github/workflows/live.yml)) and the job fails if a single verdict changes.
+
+The version the hackathon judges saw is frozen on the [`hackathon-submission`](https://github.com/jenniferevangelista-de/night-guard-wallet/tree/hackathon-submission) branch.
 
 ## What makes it different
 
-1. **Solana enforces it, not the app.** The rules live in her vault on-chain. We forced 7 scam attempts past the app on purpose: **the program refused every one**.
+1. **Solana enforces it, not the app.** The rules live in her vault on-chain. We forced scam attempts past the app on purpose: **the program refused every one** (7 in v1, 10 situations in the v2 live check).
 2. **The family signs, not a support line.** A risky payment becomes a request that Ana approves or refuses **with her own signature**; a scammer can't even add a "trusted" contact without her.
 3. **One family's "no" protects every family.** A refused scam goes on a **community scam list on Solana**, with on-chain proof, one vote per family: 1 report warns, 3 families block.
 4. **It speaks her language.** One sentence in plain words, big letters, read aloud, English or Portuguese, and **where every part comes from**: sender, link, wallet, program, token.
